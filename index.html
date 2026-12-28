@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gửi tín hiệu từ vũ trụ tới Ly 🌌</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            max-width: 100vw;
+            min-height: 100dvh;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        body {
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            padding: 72px 20px 24px;
+            color: #fff;
+            position: relative;
+        }
+
+        /* Dải ngân hà nhẹ GPU */
+        .nebula {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .nebula-1 {
+            top: -150px;
+            left: -150px;
+            background: radial-gradient(circle, rgba(106, 13, 173, 0.35) 0%, transparent 70%);
+        }
+        .nebula-2 {
+            bottom: -150px;
+            right: -150px;
+            background: radial-gradient(circle, rgba(0, 210, 255, 0.3) 0%, transparent 70%);
+        }
+
+        /* Bầu trời sao */
+        .stars {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            opacity: 0.2;
+            will-change: transform, opacity;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Nút bật/tắt nhạc ở giữa trên */
+        #musicBtn {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10000;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease;
+            white-space: nowrap;
+        }
+
+        #musicBtn:hover {
+            background: rgba(255, 255, 255, 0.24);
+            transform: translateX(-50%) scale(1.05);
+        }
+
+        /* Khung chính */
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 36px 26px;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 0 35px rgba(138, 43, 226, 0.25);
+            max-width: 100%;
+            width: 500px;
+        }
+
+        .planet-icon {
+            font-size: 60px;
+            margin-bottom: 14px;
+            animation: float 3s ease-in-out infinite;
+            display: inline-block;
+            will-change: transform;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(8deg); }
+        }
+
+        h1 {
+            font-size: 24px;
+            line-height: 1.45;
+            margin-bottom: 10px;
+            text-shadow: 0 0 12px rgba(0, 210, 255, 0.7);
+            word-wrap: break-word;
+        }
+
+        .emojis {
+            font-size: 28px;
+            margin-bottom: 28px;
+            letter-spacing: 3px;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            min-height: 76px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.25s ease, left 0.2s ease, top 0.2s ease, background 0.2s ease;
+            outline: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+        }
+
+        #yesBtn {
+            background: linear-gradient(45deg, #ff00cc, #333399, #00d2ff);
+            background-size: 200% 200%;
+            animation: gradientMove 3s ease infinite;
+            color: white;
+            padding: 14px 32px;
+            font-size: 18px;
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.5);
+            z-index: 20;
+            will-change: transform;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #noBtn {
+            background: rgba(255, 255, 255, 0.16);
+            color: #eee;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 14px 30px;
+            font-size: 18px;
+            z-index: 9999;
+            transform-origin: top left;
+            will-change: transform, left, top;
+        }
+
+        /* Màn hình khi đồng ý */
+        .success-screen {
+            display: none;
+        }
+
+        .success-screen h1 {
+            font-size: 28px;
+            color: #00ffcc;
+        }
+
+        .success-screen p {
+            font-size: 20px;
+            margin-top: 10px;
+            color: #ffffff;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nebula nebula-1"></div>
+    <div class="nebula nebula-2"></div>
+    <div class="stars" id="stars"></div>
+
+    <!-- Nhạc nền (đặt file nhac.mp3 cùng thư mục với file HTML) -->
+    <audio id="bgMusic" src="nhac.mp3" loop preload="auto"></audio>
+    <button id="musicBtn" type="button">🔇 Bật nhạc</button>
+
+    <!-- Giao diện chính -->
+    <div class="container" id="mainCard">
+        <div class="planet-icon">🪐</div>
+        <h1>Ly có muốn chơi phi phai khoongggggggggggggg</h1>
+        <div class="emojis">🥺🙏🙇‍♂️😭💖✨</div>
+
+        <div class="btn-group">
+            <button id="yesBtn" type="button">Cóooo 🚀</button>
+            <button id="noBtn" type="button">Không</button>
+        </div>
+    </div>
+
+    <!-- Giao diện khi bấm Có -->
+    <div class="container success-screen" id="successCard">
+        <div class="planet-icon">🚀</div>
+        <h1>YAYYY!! Biết ngay Ly sẽ đồng ý mà!</h1>
+        <div class="emojis">🥳🎉🔥🎮💞</div>
+        <p>Vào game đi nhá🐱🐱🐱</p>
+    </div>
+
+    <script>
+        // Tạo 55 ngôi sao nhẹ GPU
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 55; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 2.5 + 1;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.top = `${Math.random() * 100}%`;
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+            star.style.animationDelay = `${Math.random() * 4}s`;
+            starsContainer.appendChild(star);
+        }
+
+        // Xử lý nhạc nền
+        const bgMusic = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        let isMusicPlaying = false;
+
+        function startMusic() {
+            if (!isMusicPlaying) {
+                bgMusic.play().then(() => {
+                    isMusicPlaying = true;
+                    musicBtn.innerText = '🔊 Tắt nhạc';
+                }).catch(() => {});
+            }
+        }
+
+        musicBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                isMusicPlaying = false;
+                musicBtn.innerText = '🔇 Bật nhạc';
+            } else {
+                startMusic();
+            }
+        });
+
+        document.body.addEventListener('click', startMusic, { once: true });
+        document.body.addEventListener('touchstart', startMusic, { once: true });
+
+        // Xử lý nút Có và Không
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const mainCard = document.getElementById('mainCard');
+        const successCard = document.getElementById('successCard');
+
+        let yesScale = 1;
+        let noScale = 1;
+        let dodgeCount = 0;
+
+        const beggingTexts = [
+            "Đừng mà 🥺",
+            "Đi mà Ly ơi 🙏",
+            "Năn nỉ luôn á 🙇‍♂️",
+            "Hết mana rồi 😭",
+            "Bấm Có đi mà 💔",
+            "Không bấm được đâu 😜"
+        ];
+
+        function dodgeNoButton(e) {
+            if (e) e.preventDefault();
+            startMusic();
+            dodgeCount++;
+
+            noScale = Math.max(0.5, noScale - 0.1);
+            noBtn.innerText = beggingTexts[dodgeCount % beggingTexts.length];
+            noBtn.style.position = 'fixed';
+            noBtn.style.transform = `scale(${noScale})`;
+
+            yesScale = Math.min(2.2, yesScale + 0.2);
+            yesBtn.style.transform = `scale(${yesScale})`;
+
+            const btnWidth = noBtn.offsetWidth * noScale;
+            const btnHeight = noBtn.offsetHeight * noScale;
+            const margin = 30;
+            const pad = 20;
+
+            const maxX = Math.max(margin, window.innerWidth - btnWidth - margin);
+            const maxY = Math.max(margin, window.innerHeight - btnHeight - margin);
+            const yesRect = yesBtn.getBoundingClientRect();
+
+            let randomX = margin;
+            let randomY = margin;
+
+            for (let i = 0; i < 40; i++) {
+                const candidateX = Math.floor(Math.random() * (maxX - margin + 1)) + margin;
+                const candidateY = Math.floor(Math.random() * (maxY - margin + 1)) + margin;
+
+                const overlaps = !(
+                    candidateX + btnWidth + pad < yesRect.left ||
+                    candidateX - pad > yesRect.right ||
+                    candidateY + btnHeight + pad < yesRect.top ||
+                    candidateY - pad > yesRect.bottom
+                );
+
+                randomX = candidateX;
+                randomY = candidateY;
+                if (!overlaps) break;
+            }
+
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+        }
+
+        noBtn.addEventListener('mouseover', dodgeNoButton);
+        noBtn.addEventListener('click', dodgeNoButton);
+        noBtn.addEventListener('touchstart', dodgeNoButton, { passive: false });
+
+        yesBtn.addEventListener('click', () => {
+            startMusic();
+            mainCard.style.display = 'none';
+            noBtn.style.display = 'none';
+            successCard.style.display = 'block';
+        });
+    </script>
+</body>
+</html>
